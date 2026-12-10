@@ -1,0 +1,28 @@
+name: Build Menyoo.asi
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "**" ]
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Apply PedHub patch
+        shell: cmd
+        run: python apply_pedhub_patch.py .
+      - name: Generate solution
+        shell: cmd
+        run: Solution\external\premake\premake5.exe vs2022
+      - name: Add msbuild to PATH
+        uses: microsoft/setup-msbuild@v2
+      - name: Build Release x64
+        shell: cmd
+        run: msbuild /m /p:Configuration=Release /p:Platform=x64 Solution\Menyoo.sln
+      - name: Upload Menyoo.asi
+        uses: actions/upload-artifact@v4
+        with:
+          name: Menyoo-asi
+          path: Solution/source/_Build/bin/Release/Menyoo.asi
